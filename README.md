@@ -227,6 +227,7 @@ The browser interaction test expects Chromium at `/usr/bin/chromium`; adjust tha
 - [Development guide](docs/DEVELOPMENT.md) — setup, build, tests and release checks.
 - [Architecture](docs/ARCHITECTURE.md) — rendering, formatting, copying and editor integration.
 - [Plugin listing](docs/PLUGIN-LISTING.md) — reusable catalogue description and screenshot captions.
+- [Gitea npm setup](docs/GITEA-NPM.md) — manual publication of the reviewed release tarball.
 - [Publication preparation](docs/PUBLISHING.md) — package checks, current submission guidance and remaining decisions.
 - [Change history](CHANGELOG.md) and [credits](CREDITS.md).
 - [Examples](examples/code-block-studio.md) for trying the supported formatters.

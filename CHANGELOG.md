@@ -10,6 +10,8 @@
 - Added optional block-relative line numbers to Markdown source, with a checkbox in the fixed source bar and a matching saved Code Block Studio preference. It works independently of card line numbers and adds nothing to copied code or note text.
 - Added a [short Markdown editor guide](docs/MARKDOWN-EDITOR.md) and [release notes](docs/RELEASE-NOTES-1.8.4.md). No further runtime features were added during release preparation.
 
+- Prepared a manually triggered Gitea npm workflow that verifies the reviewed release tarball and defaults to HOLD/dry-run. Runner and credential setup are separate; no npm upload is triggered by source pushes.
+
 ## 1.8.3 — 14 November 2026 (local test build)
 
 - Keep the visible code line when switching between rendered Markdown cards and Rich Text, instead of handing off an incompatible scroll percentage. Position memory is temporary and checked against the note and original block.

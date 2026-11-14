@@ -1,0 +1,62 @@
+name: Publish reviewed npm package
+
+'on':
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Leave HOLD for a dry run. Type PUBLISH only when the npm release is authorised.'
+        required: true
+        default: HOLD
+
+permissions:
+  contents: read
+
+env:
+  RELEASE_TAG: v1.8.4
+  PACKAGE_FILE: joplin-plugin-code-block-studio-1.8.4.tgz
+  PACKAGE_SHA256: 0052545cbfd439be601c3add8ee9dc92e604c9c42c63e5f7794c39db81fb0a27
+
+jobs:
+  npm:
+    if: ${{ gitea.repository == 'sysadmin/codeblock-studio-public' }}
+    runs-on: codeblock-studio
+    timeout-minutes: 15
+    steps:
+      - name: Download and verify the reviewed release package
+        shell: bash
+        env:
+          GITEA_SERVER: ${{ gitea.server_url }}
+          GITEA_REPOSITORY: ${{ gitea.repository }}
+          GITEA_TOKEN: ${{ gitea.token }}
+        run: |
+          set -eu
+          curl --fail --silent --show-error --location \
+            --header "Authorization: token $GITEA_TOKEN" \
+            --output "$PACKAGE_FILE" \
+            "$GITEA_SERVER/$GITEA_REPOSITORY/releases/download/$RELEASE_TAG/$PACKAGE_FILE"
+          printf '%s  %s\n' "$PACKAGE_SHA256" "$PACKAGE_FILE" | sha256sum --check --strict
+          tar -xOf "$PACKAGE_FILE" package/package.json | node -e '
+            const assert = require("node:assert/strict");
+            const pkg = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+            assert.equal(pkg.name, "joplin-plugin-code-block-studio");
+            assert.equal(pkg.version, process.env.RELEASE_TAG.slice(1));
+            console.log("Verified", pkg.name, pkg.version);
+          '
+
+      - name: Preview npm publication without uploading
+        shell: bash
+        run: npm publish "$PACKAGE_FILE" --dry-run --ignore-scripts --access public --tag latest --registry https://registry.npmjs.org/
+
+      - name: Publish only with explicit confirmation
+        if: ${{ inputs.publish == 'PUBLISH' }}
+        shell: bash
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -eu
+          : "${NODE_AUTH_TOKEN:?Add the package-scoped NPM_TOKEN repository secret before publishing}"
+          umask 077
+          export NPM_CONFIG_USERCONFIG="$(mktemp)"
+          trap 'rm -f "$NPM_CONFIG_USERCONFIG"' EXIT
+          printf '%s\n' '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
+          npm publish "$PACKAGE_FILE" --ignore-scripts --access public --tag latest --registry https://registry.npmjs.org/

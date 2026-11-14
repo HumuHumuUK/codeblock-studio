@@ -47,7 +47,7 @@ Gitea is the primary development repository. The separate public-source Gitea re
 5. Commit the reviewed public source locally, run the checks from that clean commit, and build the installer, metadata and source ZIP. Record SHA-256 checksums and verify archive contents.
 6. Preserve those exact files under `releases/vVERSION/`, then commit and push them to private Gitea. Push the reviewed public source commit and intended public tag from the public checkout to its Gitea origin, and attach the matching Gitea release assets. The owner then uses **Synchronize Now** on that repository's GitHub push mirror; GitHub release descriptions/assets require their own step. Keep distributed bytes unchanged; rebuilding can change archive timestamps and checksums. Do not mirror private Git history to GitHub.
 
-Generated dependencies, `dist/`, `publish/`, local work and `archive/` are excluded from Git. Only the current release files under `releases/` are intended for distribution.
+Generated dependencies, `dist/`, `publish/`, local work and `archive/` are excluded from Git. Only the reviewed release assets under `releases/` are intended for distribution. The [Gitea npm workflow](GITEA-NPM.md) consumes the preserved tarball rather than rebuilding it; publishing remains a separate, explicit action.
 
 Retro font variants are already bundled. To regenerate only those variants, run `scripts/prepare-retro-fonts.py` in a Python environment with FontTools. Normal builds need neither; preserve the original files, companion licences and per-directory change notices. See `assets/retro-fonts/README.md` for provenance and exact changes.
 
