@@ -54,6 +54,6 @@ The screenshots are generated from the actual bundled plugin components with fic
 
 Requires Joplin Desktop 3.7.22 or later, matching Linux native acceptance. Optional Markdown cards require CodeMirror 6 and default to off. Windows and macOS have not been live-tested; mobile is unsupported. See the [1.8.4 release notes](RELEASE-NOTES-1.8.4.md) for changes and validation.
 
-Version 1.8.4 is being prepared on Gitea first. GitHub synchronisation is manual; npm publication follows as a separate step. The previous npm release is 1.7.5. Registry publication and Joplin catalogue ingestion must be verified separately.
+Version 1.8.4 has a reviewed Gitea release. GitHub synchronisation is manual; npm publication remains held. The [Gitea publishing workflow](GITEA-NPM.md) has passed its first HOLD/dry-run check. The previous npm release is 1.7.5. Registry publication and Joplin catalogue ingestion must be verified separately.
 
 Joplin's website uses the manifest description for its short Description section and the package's README for the detailed write-up. Public source, screenshots and preview installers are hosted at [HumuHumuUK/codeblock-studio on GitHub](https://github.com/HumuHumuUK/codeblock-studio). Optional development support is available through [Ko-fi](https://ko-fi.com/W4J72A4KLF). See [publication preparation](PUBLISHING.md).

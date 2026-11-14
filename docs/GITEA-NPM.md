@@ -6,12 +6,12 @@ The workflow is restricted to `sysadmin/codeblock-studio-public`. Keeping the sa
 
 ## One-time setup
 
-1. Register a **repository-scoped runner** in the public-source repository's **Settings → Actions → Runners**. Use a dedicated runner on the Gitea server, with label `codeblock-studio:docker://node:24-bookworm`. Docker runs each job in a Node container. Give the runner only this repository; avoid running untrusted pull-request jobs on it. Keep registration credentials outside Git.
+1. Register a **repository-scoped runner** in the public-source repository's **Settings → Actions → Runners**. Use a dedicated runner on the Gitea server, with label `codeblock-studio:docker://node:24-bookworm`. Docker runs each job in a Node container. The runner uses its own Docker-in-Docker daemon; its outer container is privileged, so keep this runner limited to trusted repository workflows. The host Docker socket and user-note folders are not mounted. Give the runner only this repository; avoid running untrusted pull-request jobs on it. Keep registration credentials outside Git.
 2. Confirm the runner is online and can reach the Gitea instance and `registry.npmjs.org`. Run the workflow with **HOLD** first. This requires no npm publishing secret.
 3. When npm publication is ready, create a short-lived **granular npm token** limited to read/write access for `joplin-plugin-code-block-studio`, with no organisation or account administration permissions. Gitea is outside npm's documented trusted-publishing providers, so unattended token publication requires the token's **Bypass 2FA** permission. This lets the token publish without a separate 2FA prompt: the owner must explicitly approve that access before it is created. Retain normal account 2FA.
 4. Store it as **NPM_TOKEN** in the public-source repository's **Settings → Actions → Secrets**. The owner should enter it directly into Gitea; never paste it into chat, a source file or a command log. Rotate/revoke it when it expires or is no longer needed.
 
-The runner is not yet registered and no npm publishing secret has been created as part of workflow preparation. npm release 1.8.4 remains held until its setup and explicit publication are agreed.
+The dedicated server runner is registered and online. The first Gitea HOLD run passed package verification and npm dry-run; its upload step was skipped. No npm publishing secret has been added. npm release 1.8.4 remains held until that credential and explicit publication are agreed.
 
 ## Publish a reviewed release
 
