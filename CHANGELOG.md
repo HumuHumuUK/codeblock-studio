@@ -9,8 +9,7 @@
 - Remember whether Markdown was showing a card, editing source or showing all source across editor switches. Source editing restores its caret as well as the reading position; temporary focus loss does not change that choice.
 - Added optional block-relative line numbers to Markdown source, with a checkbox in the fixed source bar and a matching saved Code Block Studio preference. It works independently of card line numbers and adds nothing to copied code or note text.
 - Added a [short Markdown editor guide](docs/MARKDOWN-EDITOR.md) and [release notes](docs/RELEASE-NOTES-1.8.4.md). No further runtime features were added during release preparation.
-
-- Prepared a manually triggered Gitea npm workflow that verifies the reviewed release tarball and defaults to HOLD/dry-run. Runner and credential setup are separate; no npm upload is triggered by source pushes.
+- Published the reviewed 1.8.4 tarball through the manually triggered Gitea npm workflow and verified the registry download byte for byte. The workflow defaults to HOLD/dry-run; source pushes do not trigger uploads. Joplin catalogue import is checked separately.
 
 ## 1.8.3 — 14 November 2026 (local test build)
 

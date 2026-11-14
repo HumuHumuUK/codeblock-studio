@@ -187,7 +187,7 @@ Code Block Studio is independent of the Joplin theme, so the cards stay dark in 
 
 ## Install or remove
 
-Check the [npm package](https://www.npmjs.com/package/joplin-plugin-code-block-studio) for registry availability and [GitHub releases](https://github.com/HumuHumuUK/codeblock-studio/releases) for manual installers. Joplin's catalogue can take time to import a newly published version.
+Version **1.8.4** is [published on npm](https://www.npmjs.com/package/joplin-plugin-code-block-studio/v/1.8.4). Joplin's catalogue can take time to import a newly published version. Manual installers are available from [GitHub releases](https://github.com/HumuHumuUK/codeblock-studio/releases).
 
 Requires **Joplin Desktop 3.7.22 or later**, matching the version used for Linux development checks. Windows and macOS have not been live-tested. Mobile is not supported. Retro displays are static reproductions; they do not emulate or execute a computer program.
 

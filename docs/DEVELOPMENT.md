@@ -38,7 +38,7 @@ For a change to formatting or editor integration, check both Markdown preview an
 
 ## Releases
 
-Gitea is the primary development repository. The separate public-source Gitea repository holds reviewed exports; GitHub hosts the public source and release downloads. For 1.8.4, update Gitea first; Leonard handles GitHub synchronisation manually and npm is the next, separate step. See [publication preparation](PUBLISHING.md). Use `npm run screenshots` to regenerate the fictional-example component screenshots and original icons after a build; its assertions verify that the captured controls and source preservation work.
+Gitea is the primary development repository. The separate public-source Gitea repository holds reviewed exports; GitHub hosts the public source and release downloads. Development changes and reviewed exports go to Gitea first. Leonard handles GitHub synchronisation manually; the manual Gitea npm workflow publishes the preserved release tarball as a separate, authorised step. See [publication preparation](PUBLISHING.md). Use `npm run screenshots` to regenerate the fictional-example component screenshots and original icons after a build; its assertions verify that the captured controls and source preservation work.
 
 1. Keep the version consistent in `src/manifest.json`, `package.json` and the root package entry in `package-lock.json`.
 2. Update the change history, documentation and validation results.
