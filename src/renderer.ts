@@ -16,7 +16,7 @@ hljs.registerLanguage('hcl', () => ({
 
 interface Options { settingValue?: (key: string) => unknown }
 interface Context { pluginId?: string; contentScriptId?: string }
-const specialLanguages = new Set(['mermaid', 'math', 'katex', 'abc', 'plantuml', 'drawio', 'graphviz', 'dot', 'nomnoml', 'markmap']);
+export const specialLanguages = new Set(['mermaid', 'math', 'katex', 'abc', 'plantuml', 'drawio', 'graphviz', 'dot', 'nomnoml', 'markmap']);
 const detectLanguages = ['javascript', 'typescript', 'python', 'bash', 'json', 'css', 'xml', 'yaml', 'sql', 'cpp', 'csharp', 'powershell', 'rust', 'go', 'java', 'php', 'ruby', 'ini', 'diff', 'dockerfile'];
 const labels: Record<string, string> = {
   js: 'JavaScript', javascript: 'JavaScript', jsx: 'JSX', ts: 'TypeScript', typescript: 'TypeScript', tsx: 'TSX',

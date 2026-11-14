@@ -8,8 +8,10 @@ const buildRequire = createRequire(import.meta.url);
 
 await rm('dist', { recursive: true, force: true });
 await mkdir('dist');
-const runtime = await build({ entryPoints: ['src/index.ts', 'src/renderer.ts', 'src/editor.ts', 'src/formatCode.ts', 'src/replaceFence.ts', 'src/formatPreview.ts', 'src/retro.ts'], outdir: 'dist',
+const runtime = await build({ entryPoints: ['src/index.ts', 'src/renderer.ts', 'src/formatCode.ts', 'src/replaceFence.ts', 'src/formatPreview.ts', 'src/retro.ts'], outdir: 'dist',
   bundle: true, platform: 'node', format: 'cjs', target: 'es2020', minify: true, keepNames: true, metafile: true,
+  // Editor extensions must use Joplin's CodeMirror instance.
+  external: ['@codemirror/*'],
   // Formatter plugins use Prettier's document builders. Resolve those imports
   // to the portable standalone build, keeping Node's config loader out.
   plugins: [{ name: 'standalone-prettier', setup(bundler) {
@@ -20,13 +22,20 @@ const runtime = await build({ entryPoints: ['src/index.ts', 'src/renderer.ts', '
 await build({ entryPoints: ['src/viewer.ts', 'src/formatDialog.ts'], outdir: 'dist',
   bundle: true, platform: 'browser', format: 'iife', target: 'es2020', minify: true,
   define: { codeStudioLanguages: JSON.stringify(buildRequire('../dist/renderer.js').codeLanguages()) } });
-for (const f of ['manifest.json', 'code-studio.css', 'formatDialog.css', 'retro.css']) await copyFile(`src/${f}`, `dist/${f}`);
+for (const f of ['manifest.json', 'code-studio.css', 'editor.css', 'formatDialog.css', 'retro.css']) await copyFile(`src/${f}`, `dist/${f}`);
 await cp('assets/retro-fonts', 'dist/retro-fonts', { recursive: true });
 for (const f of ['LICENSE', 'CREDITS.md']) await copyFile(f, `dist/${f}`);
 await mkdir('dist/assets');
 for (const size of [48, 128]) await copyFile(`assets/icon-${size}.png`, `dist/assets/icon-${size}.png`);
 await copyFile('node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2', 'dist/jetbrains-mono.woff2');
 await copyFile('node_modules/@fontsource/jetbrains-mono/LICENSE', 'dist/FONT-LICENSE.txt');
+// CodeMirror injects CSS as text, so relative font URLs have no plugin base path.
+await build({ entryPoints: ['dist/editor.css'], outfile: 'dist/editor.css', allowOverwrite: true,
+  bundle: true, minify: true, loader: { '.woff2': 'dataurl', '.woff': 'dataurl', '.ttf': 'dataurl', '.otf': 'dataurl' } });
+// Inline CSS avoids Joplin's file-asset loading path for the embedded font data.
+await build({ entryPoints: ['src/editor.ts'], outdir: 'dist', bundle: true, platform: 'node', format: 'cjs',
+  target: 'es2020', minify: true, keepNames: true, external: ['@codemirror/*'],
+  define: { codeStudioEditorStyles: JSON.stringify(await readFile('dist/editor.css', 'utf8')) } });
 await copyFile('node_modules/highlight.js/LICENSE', 'dist/HIGHLIGHT-LICENSE.txt');
 await copyFile('node_modules/prettier/LICENSE', 'dist/PRETTIER-LICENSE.txt');
 await copyFile('node_modules/markdown-it/LICENSE', 'dist/MARKDOWN-IT-LICENSE.txt');

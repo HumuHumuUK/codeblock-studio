@@ -1,5 +1,40 @@
 # Change history
 
+## 1.8.4 — 14 November 2026
+
+- First public 1.8 release, collecting the locally tested Markdown editor work from 1.8.0–1.8.4. Optional CodeMirror 6 cards include Copy, Wrap, Format and retro controls; cards default to off and the viewer/Rich Text paths are retained.
+- Edit one block's source or toggle all blocks to source from the toolbar/menu. Both fence markers remain visible, and View code card/Escape returns to rendering, including at the end of a note. Search and selections reveal source.
+- Format directly from the fixed source bar or the assignable Format current code block command, including with cards disabled. The existing comparison, Cancel, Copy, Apply and native Undo workflow is retained.
+- Restore the latest code reading position on return to Markdown even when no new scrolling occurred in Rich Text. Attach Rich Text tracking when its editor becomes available, and retain early user scrolling during initialisation.
+- Remember whether Markdown was showing a card, editing source or showing all source across editor switches. Source editing restores its caret as well as the reading position; temporary focus loss does not change that choice.
+- Added optional block-relative line numbers to Markdown source, with a checkbox in the fixed source bar and a matching saved Code Block Studio preference. It works independently of card line numbers and adds nothing to copied code or note text.
+- Added a [short Markdown editor guide](docs/MARKDOWN-EDITOR.md) and [release notes](docs/RELEASE-NOTES-1.8.4.md). No further runtime features were added during release preparation.
+
+## 1.8.3 — 14 November 2026 (local test build)
+
+- Keep the visible code line when switching between rendered Markdown cards and Rich Text, instead of handing off an incompatible scroll percentage. Position memory is temporary and checked against the note and original block.
+- Start the Markdown editor with cards when enabled, even if Joplin restores an old caret inside code. Explicit editing, selection and search still reveal source.
+- Keep Format and View code card in a fixed editor bar while editing long blocks. Returning to a card preserves the reading position without adding text or Undo entries.
+
+## 1.8.2 — 14 November 2026 (local test build)
+
+- Added Format to the Markdown source toolbar and an assignable Format current code block command, including when editor cards are disabled. Both use the existing comparison, Cancel, Copy, Apply and native Undo workflow.
+- Double-click a rendered line to edit that line. Reopening a block remembers its source caret, scroll position and individual wrapping choice while the note stays open; display choices do not modify its Markdown.
+- Keep the caret on the nearest available source line after applying formatting. Viewer, Rich Text and legacy editor behaviour are retained.
+
+## 1.8.1 — 14 November 2026 (local test build)
+
+- Fixed code blocks becoming stuck in source view at the end of a Markdown note. Added View code card and a fallback Escape action; clicking outside the edited block or returning through the source toggle also restores its card without editing note text or adding Undo steps.
+- Show both opening and closing fence markers while editing, even with Joplin's Markdown punctuation hiding enabled. This reveal is scoped to the edited code fence.
+- Preserve search, native selection handling, typing after returning to a card, and the existing viewer and Rich Text paths.
+
+## 1.8.0 — 14 November 2026 (local test build)
+
+- Added opt-in code cards to the CodeMirror 6 Markdown editor, reusing the viewer's highlighting, local fonts, Copy, Wrap, formatting preview and retro controls. Viewer and Rich Text behaviour is retained.
+- Added a toolbar/menu/command-palette source toggle with an assignable keyboard shortcut. Cursor movement, selections and search reveal source; display changes preserve note text and native Undo history.
+- Kept unclosed and very large blocks editable as source, disabled editing actions in read-only notes, and bundled editor fonts in its stylesheet for offline loading.
+- Assigned a distinct version for local installation and testing. No public release has been published.
+
 ## 1.7.5 — 6 November 2026 (npm release)
 
 - Prepared the first npm/Joplin catalogue package with the reviewed description and README write-up, plus six screenshots covering code cards, formatting, retro displays, BBC modes, language search and wrapping.

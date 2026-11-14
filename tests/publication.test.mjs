@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 
 test('catalogue metadata matches the installer and the package contains only intended public files', async () => {
   const pkg = JSON.parse(await readFile('package.json', 'utf8'));
@@ -30,11 +31,20 @@ test('catalogue metadata matches the installer and the package contains only int
     'vendor-licenses/FOLDHASH-LICENSE.txt', 'vendor-licenses/UNICODE-IDENT-LICENSE-UNICODE.txt']) assert.ok(installerFiles.includes(name), name);
   const notices = execFileSync('tar', ['-xOf', installer, 'BUNDLED-DEPENDENCY-LICENSES.txt'], { encoding: 'utf8' });
   for (const name of ['@dprint/terraform', '@dprint/dockerfile', '@wasm-fmt/lua_fmt', '@wasm-fmt/dart_fmt', '@scalar/rust-fmt', 'prettier-plugin-powershell']) assert.ok(notices.includes(name), name);
-  const packed = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }))[0];
+  const packed = Object.values(JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })))[0];
   const files = packed.files.map(file => file.path);
+  const editorAsset = createRequire(import.meta.url)('../dist/editor.js').default().assets()[0];
+  assert.equal(editorAsset.inline, true);
+  assert.equal(editorAsset.mime, 'text/css');
+  const editorCss = editorAsset.text;
+  assert.doesNotMatch(editorCss, /url\((?!["']?data:)/);
+  assert.ok(editorCss.includes('Code Block Studio Mono'));
+  const editorScript = execFileSync('tar', ['-xOf', installer, 'editor.js'], { encoding: 'utf8', maxBuffer: 5 * 1024 * 1024 });
+  assert.equal(editorScript, await readFile('dist/editor.js', 'utf8'));
+  assert.match(editorScript, /require\("@codemirror\/view"\)/);
   assert.ok(pkg.name.startsWith('joplin-plugin-'));
   assert.ok(pkg.keywords.includes('joplin-plugin'));
-  for (const name of [`publish/${manifest.id}.jpl`, `publish/${manifest.id}.json`, 'publish/code-block-studio-examples.md', 'CREDITS.md', 'LICENSE', 'README.md']) assert.ok(files.includes(name), name);
+  for (const name of [`publish/${manifest.id}.jpl`, `publish/${manifest.id}.json`, 'publish/code-block-studio-examples.md', 'docs/MARKDOWN-EDITOR.md', 'docs/RELEASE-NOTES-1.8.4.md', 'CREDITS.md', 'LICENSE', 'README.md']) assert.ok(files.includes(name), name);
   assert.equal(files.some(name => /^(src|api|node_modules|archive|work|releases|\.git)\//.test(name)), false);
   for (const screenshot of manifest.screenshots) {
     assert.ok(files.includes(screenshot.src), screenshot.src);

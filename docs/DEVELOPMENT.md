@@ -38,14 +38,14 @@ For a change to formatting or editor integration, check both Markdown preview an
 
 ## Releases
 
-Gitea is the primary development repository; GitHub hosts reviewed public source and preview installers. npm and Joplin catalogue publication remain on hold; see [publication preparation](PUBLISHING.md) for the remaining live checks and publication steps. Use `npm run screenshots` to regenerate the fictional-example component screenshots and original icons after a build; its assertions verify that the captured controls and source preservation work.
+Gitea is the primary development repository. The separate public-source Gitea repository holds reviewed exports; GitHub hosts the public source and release downloads. For 1.8.4, update Gitea first; Leonard handles GitHub synchronisation manually and npm is the next, separate step. See [publication preparation](PUBLISHING.md). Use `npm run screenshots` to regenerate the fictional-example component screenshots and original icons after a build; its assertions verify that the captured controls and source preservation work.
 
 1. Keep the version consistent in `src/manifest.json`, `package.json` and the root package entry in `package-lock.json`.
 2. Update the change history, documentation and validation results.
 3. Run the checks above and the desktop checks appropriate to the change.
 4. Commit and push development changes to private Gitea first. Run `npm run prepare-public` to stage an export of committed Gitea source in a fresh checkout of `codeblock-studio-public`. Review `git diff --cached` in the printed checkout; private history and uncommitted work are not copied.
 5. Commit the reviewed public source locally, run the checks from that clean commit, and build the installer, metadata and source ZIP. Record SHA-256 checksums and verify archive contents.
-6. Preserve those exact files under `releases/vVERSION/`, then commit and push them to private Gitea. Push the reviewed public source commit and intended public tag from the public checkout to its Gitea origin, then use **Synchronize Now** on that repository's GitHub push mirror. Publish matching GitHub release assets separately. Keep distributed bytes unchanged; rebuilding can change archive timestamps and checksums. Do not mirror private Git history to GitHub.
+6. Preserve those exact files under `releases/vVERSION/`, then commit and push them to private Gitea. Push the reviewed public source commit and intended public tag from the public checkout to its Gitea origin, and attach the matching Gitea release assets. The owner then uses **Synchronize Now** on that repository's GitHub push mirror; GitHub release descriptions/assets require their own step. Keep distributed bytes unchanged; rebuilding can change archive timestamps and checksums. Do not mirror private Git history to GitHub.
 
 Generated dependencies, `dist/`, `publish/`, local work and `archive/` are excluded from Git. Only the current release files under `releases/` are intended for distribution.
 

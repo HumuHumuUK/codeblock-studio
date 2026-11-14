@@ -1,14 +1,14 @@
 # Publication preparation
 
-Updated on 6 November 2026. Published preview and first catalogue package: **Code Block Studio 1.7.5**.
+Updated on 14 November 2026. Current release: **Code Block Studio 1.8.4**; the last verified npm publication is **1.7.5**. See the [1.8.4 release notes](RELEASE-NOTES-1.8.4.md) and [short Markdown editor guide](MARKDOWN-EDITOR.md).
 
-The [GitHub 1.7.5 prerelease](https://github.com/HumuHumuUK/codeblock-studio/releases/tag/v1.7.5) contains the installer, matching metadata, 77-example Markdown note, reviewed source ZIP and checksums. The matching Gitea release and all five attachments have been verified. [npm version 1.7.5](https://www.npmjs.com/package/joplin-plugin-code-block-studio) became publicly available at 22:05:41 UTC after the owner's browser approval. Its downloaded tarball is byte-identical to the reviewed original, including all six screenshots, installer and example note. Joplin catalogue ingestion remains pending.
+Leonard has authorised the 1.8.4 documentation update and publication to private Gitea, followed by the separate `codeblock-studio-public` Gitea repository. **Leonard will synchronise GitHub manually. npm publication is pending a separate next step after Gitea is ready.** Do not trigger the GitHub mirror or upload to npm as part of this Gitea preparation.
 
-The [GitHub 1.7.4 prerelease](https://github.com/HumuHumuUK/codeblock-studio/releases/tag/v1.7.4) contains the installer, matching metadata, 77-example Markdown note, reviewed source ZIP and checksums. The matching release is also retained in Gitea's `codeblock-studio-public` repository. Both use tag `v1.7.4` at reviewed public source `e813a2aa24abecde2f931fc2aa7285c7510182b3`; all five uploaded assets were downloaded and checksum-verified on both services. The preserved build metadata retains original commit `030fd2b73dfdf109352e7ef1cc94e990cd93ce69`, whose email-corrected replacement has exactly the same source tree. The release notes explain that mapping; no release payload was rebuilt or changed.
+The public-source Gitea repository's Actions pages were checked on 14 November: there are no workflows, available runners or repository secrets. The repository's name does not imply an existing npm publishing pipeline. Keep the separate public history and existing manual mirror configuration; no automation or credentials have been added for 1.8.4.
 
-**Gitea, GitHub and the requested npm/Joplin catalogue publication are authorised.** Leonard requested the listing preview and then created and verified his npm account on 6 November 2026. The listing copy is in [PLUGIN-LISTING.md](PLUGIN-LISTING.md) and is applied to the 1.7.5 README/description. The owner enabled account 2FA and approved the exact package upload in npm's browser flow. The package name and plugin ID were absent from the public registries checked before submission; those checks did not reserve a name.
+The previous [1.7.5 GitHub prerelease](https://github.com/HumuHumuUK/codeblock-studio/releases/tag/v1.7.5) has matching Gitea assets. Its [npm package](https://www.npmjs.com/package/joplin-plugin-code-block-studio) was published on 6 November using the owner's browser sign-in/approval, then downloaded and checked against the reviewed tarball. That was a manual npm upload, rather than a Gitea Action. Joplin catalogue ingestion is a separate check.
 
-Gitea remains the primary development repository. The private-package guard was removed for the authorised 1.7.5 publication; there is still no automatic release or registry submission workflow. Keep passwords, recovery codes and access tokens outside the chat and repository; complete npm authentication in the owner's browser. Publish only the reviewed tarball built from the clean, independent public source commit.
+Gitea remains the primary development repository. Keep passwords, recovery codes and access tokens outside the chat and repository. Any later npm publication must use the exact reviewed tarball built from the clean, independent public source commit.
 
 ## Prepared material
 
@@ -23,7 +23,7 @@ Gitea remains the primary development repository. The private-package guard was 
 
 ## Gitea first, then GitHub
 
-Commit and push tested development changes to the private Gitea repository first. Export the intended source from that committed revision with `git archive`, review the export, and apply it to the existing public checkout while retaining its separate public history. Commit the reviewed public source locally, rebuild and validate from that clean public commit, then preserve the exact installer, metadata, source ZIP and checksums under `releases/vVERSION/` in Gitea before publishing the public commit, tag and matching assets on GitHub.
+Commit and push tested development changes to the private Gitea repository first. Export the intended source from that committed revision with `git archive`, review the export, and apply it to the existing public checkout while retaining its separate public history. Commit the reviewed public source locally, rebuild and validate from that clean public commit, then preserve the exact installer, metadata, source ZIP and checksums under `releases/vVERSION/` in Gitea before pushing the public commit and tag and attaching the matching assets to a release in public-source Gitea. The owner then handles GitHub manually.
 
 The private development history and public source history are intentionally separate. `.gitattributes` excludes private records from `git archive`; it does not filter files or history in a normal Git push. Do not configure a whole-repository push mirror from the private project. Gitea's [push mirroring documentation](https://docs.gitea.com/usage/repository/repo-mirror/#pushing-to-a-remote-repository) warns that it force-pushes and overwrites the destination.
 
@@ -43,7 +43,7 @@ The command fetches `origin/main` and exports that committed source using its `.
 
 Each prepared public checkout sets its local Git email to `17731374+HumuHumuUK@users.noreply.github.com`, leaving the private checkout and global identity unchanged. Before committing, check `git var GIT_AUTHOR_IDENT` and `git var GIT_COMMITTER_IDENT` use that address. Keep GitHub's email privacy protection enabled. Make public-source edits in this checkout; Gitea's web editor uses the account's commit identity and can reintroduce a private email.
 
-In the printed public checkout, review `git diff --cached`, commit the approved update and run the clean validation/build steps. After preserving the matching release files in private Gitea, push that public commit to its Gitea `origin` with `git push origin main`. Then use **Synchronize Now** in the `codeblock-studio-public` mirror settings to update GitHub. Review and push any intended public tag separately; the preparation command does not create one.
+In the printed public checkout, review `git diff --cached`, commit the approved update and run the clean validation/build steps. After preserving the matching release files in private Gitea, push that public commit to its Gitea `origin` with `git push origin main`. The owner can then use **Synchronize Now** in the `codeblock-studio-public` mirror settings to update GitHub; the 1.8.4 request reserves this action for Leonard. Review and push any intended public tag separately; the preparation command does not create one.
 
 GitHub-only commits can be overwritten by the push mirror, so check for them before synchronising. Git mirroring carries commits, branches and tags; GitHub release descriptions and attached installers still require their separate publication step.
 
@@ -55,7 +55,7 @@ The public source repository is [HumuHumuUK/codeblock-studio](https://github.com
 
 The public repository starts from a reviewed source export, with fresh Git history. Do not push or mirror the private development repository's existing history: it retains historical local documentation and release archives that are excluded from source exports by `.gitattributes`. Keep the private Gitea remote unchanged.
 
-For public releases, review and commit the exported source, then rebuild from that clean public commit. Publish the `.jpl`, metadata JSON, source archive and checksums as release assets. Until final live Joplin acceptance is complete, mark the GitHub release as a prerelease and describe its limits. GitHub hosting makes the source and manual installer available; the separate npm publication enables Joplin's catalogue importer.
+For public releases, review and commit the exported source, then rebuild from that clean public commit. Publish the `.jpl`, metadata JSON, source archive and checksums as release assets. Choose the appropriate release status from the recorded live acceptance and describe the remaining platform limits. Version 1.8.4 has passed Linux native acceptance and the owner has accepted the installed build. GitHub hosting makes the source and manual installer available; the separate npm publication enables Joplin's catalogue importer.
 
 ## Joplin's current published route
 
@@ -63,7 +63,7 @@ The published generator documentation, including released generator **3.7.2**, d
 
 Joplin does support screenshot metadata. Relative image paths require a GitHub repository URL for display on its plugin website; alternatively, screenshot entries can use publicly accessible image URLs. The manifest points to the GitHub source destination above, where the screenshots are included with the reviewed source.
 
-There is also a newer direct GitHub submission implementation in Joplin's development tree. Its current target is `joplin/plugins-test`, while the released generator documentation still describes npm. Do not mistake that test workflow for an established production submission route. Recheck the official guidance when publication is authorised.
+There is also a newer direct GitHub submission implementation in Joplin's development tree. Its current target is `joplin/plugins-test`, while the released generator documentation still describes npm. Do not mistake that test workflow for an established production submission route. Recheck the official guidance before the next npm/catalogue publication.
 
 Sources checked on 5 November 2026:
 
@@ -75,12 +75,12 @@ Sources checked on 5 November 2026:
 ## Checks before a stable release and catalogue publication
 
 1. Finish live acceptance in Joplin with the exact candidate installer: first-click Format, toolbar/source double-click behaviour, both editor paths, linked scrolling, Apply, Cancel, both Copy actions and native Undo. Use disposable notes.
-2. The 1.7.5 manifest requires Joplin Desktop 3.7.22, matching the Linux development checks, instead of the earlier unverified 3.3 declaration. Preserve the documented limits: Windows/macOS remain unverified and mobile is unsupported.
+2. The 1.8.4 manifest requires Joplin Desktop 3.7.22, matching the Linux development checks, instead of the earlier unverified 3.3 declaration. Preserve the documented limits: Windows/macOS remain unverified and mobile is unsupported.
 3. Check the public GitHub homepage/source URLs, repository-relative screenshots, release installer and Ko-fi support link.
-4. Review the name, description, images, credits and licences. The name/ID was absent from the 393-entry official catalogue snapshot checked today, and npm returned 404 for the proposed package name; neither check reserves a name.
+4. Review the description, images, guide, release notes, credits and licences. Preserve the existing npm package name and plugin ID; check that the intended version is not already published.
 5. Run `npm ci`, `npm run typecheck`, `npm run dist`, `npm test`, `npm audit`, and `npm pack --dry-run --json --ignore-scripts`. Inspect the package contents, version fields and checksum. No publishing occurs in these commands.
 6. Commit the agreed source and rebuild from that clean commit. Verify that `_publish_commit` matches it and that the installer hash matches `_publish_hash`. Preserve the approved installer bytes with its release notes and checksum.
-7. Complete the owner's email verification and secure npm publishing authentication, then publish the exact reviewed public tarball under that account and check the resulting registry files. The private-package guard was removed for 1.7.5 as part of this authorised preparation. Confirm catalogue ingestion separately; npm publication alone does not prove that Joplin's next import has completed. Do not ask for general publication authorisation again solely because an earlier draft had publication on hold.
+7. When the npm step is resumed, complete secure publishing authentication in the owner's browser, then publish the exact reviewed public tarball under that account and check the resulting registry files. The private-package guard was removed for 1.7.5 as part of this authorised preparation. Confirm catalogue ingestion separately; npm publication alone does not prove that Joplin's next import has completed. Do not ask for general publication authorisation again solely because an earlier draft had publication on hold.
 
 The project has no publish lifecycle script or automatic release workflow. `npm pack` is a local packaging operation; it is not publication.
 

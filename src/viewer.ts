@@ -1,6 +1,7 @@
 import { safeFence } from './formatLanguages';
 import { bbcMode, hasRetro, isBbcMode, retroMachine, setBbcMode, setRetroInfo } from './retro';
 import { addLanguagePicker } from './languagePicker';
+import { cardPositionOffset, readCardPosition, trackReadingPosition } from './readingPosition';
 
 interface Reply { ok?: boolean; action?: string; error?: string; formatted?: string; rowsHtml?: string; lineCount?: number; info?: string }
 declare const webviewApi: undefined | { postMessage(id: string, message: unknown): Promise<Reply> };
@@ -170,11 +171,34 @@ if (!host[stateKey]) {
   const refreshCards = () => document.querySelectorAll<HTMLElement>('.cs-card').forEach(syncRetro);
   refreshCards();
   document.addEventListener('joplin-noteDidUpdate', refreshCards);
-  const attachLanguagePicker = () => addLanguagePicker(richTextEditor());
+  let reading: ReturnType<typeof trackReadingPosition> | undefined;
+  const attachReadingPosition = () => {
+    if (!reading && richTextEditor() && typeof webviewApi !== 'undefined') reading = trackReadingPosition({ document, target: document, editor: 'rich',
+      postMessage: message => webviewApi!.postMessage('codeStudioRenderer', message),
+      read: () => readCardPosition(document, 0), restore: position => {
+        const offset = position && cardPositionOffset(document, 0, position);
+        if (offset !== undefined) window.scrollBy(0, offset);
+      } });
+    return reading;
+  };
+  document.addEventListener('joplin-noteDidUpdate', () => { attachReadingPosition(); void reading?.refresh(); });
+  window.addEventListener('unload', () => reading?.destroy(), { once: true });
+  const attachLanguagePicker = () => {
+    addLanguagePicker(richTextEditor());
+    if (!reading) void attachReadingPosition()?.refresh();
+  };
   attachLanguagePicker();
   requestAnimationFrame(attachLanguagePicker);
   document.addEventListener('focusin', attachLanguagePicker, true);
   document.addEventListener('dblclick', attachLanguagePicker, true);
+  const attachReadingOnInput = () => {
+    if (!reading) {
+      const tracker = attachReadingPosition();
+      if (tracker) { void tracker.refresh(); tracker.input(); }
+    }
+  };
+  document.addEventListener('wheel', attachReadingOnInput, true);
+  document.addEventListener('pointerdown', attachReadingOnInput, true);
   const timers = new WeakMap<HTMLButtonElement, ReturnType<typeof setTimeout>>();
   // Keep the editor's block selection and source-edit gestures off toolbar controls.
   for (const type of ['mousedown', 'mouseup', 'dblclick']) {

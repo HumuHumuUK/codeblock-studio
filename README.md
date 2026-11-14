@@ -5,14 +5,15 @@
 Code Block Studio makes code easier to read with syntax highlighting, line numbers, optional filenames and a clear, consistent font. Copy, Wrap and Format stay within reach as you scroll.
 
 - **Format with confidence.** Compare the original and formatted code side by side before applying changes to one block. Linked scrolling and visible whitespace changes help you review the result. Normal editor Undo restores an applied change.
+- **Stay in Markdown.** Optional editor cards give you the same code display without leaving the Markdown editor. Switch to source when needed, format directly from source and enable saved code line numbers.
 - **Find your language quickly.** Type to complete a language name, or open the searchable dropdown to browse languages, aliases and retro computers. Custom labels still work.
 - **Work with everyday languages.** Format Python, JavaScript, TypeScript, Bash, PowerShell, SQL, Go, C/C++, Lua, Dart, Rust, web templates, configuration files and supported BASIC dialects. Highlighting covers additional languages.
 - **Bring back the classics.** Tick Retro display for original-style fonts and familiar screen colours from Commodore 64, BBC Micro, ZX Spectrum, Amstrad CPC, Apple II, IBM PC, Atari, Amiga, Macintosh, MSX, ZX81, Dragon, Archimedes and Oric Atmos. BBC presets include Modes 0–7 and the distinctive blue/red Mode 6 displays. The choice is saved with each block and follows it into the formatting comparison.
 - **Keep code on your computer.** Fonts, highlighting and formatters are bundled locally. No accounts, AI services, analytics or runtime downloads are required. Code snippets are never executed.
 
-Works in Joplin Desktop's Rich Text editor and Markdown preview. Notes remain ordinary Markdown, and copied code excludes line numbers and display decoration.
+Works in Joplin Desktop's Rich Text editor and Markdown preview, with optional code cards in the Markdown editor. Notes remain ordinary Markdown, and copied code excludes line numbers and display decoration.
 
-Try the downloadable **77-example Markdown note**, with main programming languages first and retro systems towards the end. Start with the [examples and installer on GitHub](https://github.com/HumuHumuUK/codeblock-studio/releases/tag/v1.7.5).
+Version **1.8.4** adds optional Markdown editor support. Start with the [short Markdown editor guide](docs/MARKDOWN-EDITOR.md) and [1.8.4 release notes](docs/RELEASE-NOTES-1.8.4.md). The [77-example Markdown note](examples/code-block-studio.md) has main programming languages first and retro systems towards the end; installers are available from [GitHub releases](https://github.com/HumuHumuUK/codeblock-studio/releases).
 
 **Concept and design: Leonard Powers.** **Coding and implementation: Ada (OpenAI Codex), under Leonard Powers' direction.** See [credits](CREDITS.md).
 
@@ -24,7 +25,7 @@ These images show the actual plugin renderer and comparison components in Chromi
 
 ## Use it
 
-Code Block Studio applies to fenced code blocks in Joplin's **Rich Text editor** and **Markdown preview**. The Markdown source editor stays an editable source view.
+Code Block Studio applies to fenced code blocks in Joplin's **Rich Text editor** and **Markdown preview**. The Markdown editor retains its normal source view by default; optional rendered cards are described below.
 
 In the Markdown editor, enter:
 
@@ -52,6 +53,21 @@ In the Rich Text editor’s code-block editing window, **Language** stays closed
 - Short inline snippets also get a dark background and code font.
 
 ![A long JavaScript line wrapped within its code card.](docs/images/wrapped-code.png)
+
+### Optional cards in the Markdown editor
+
+Enable **Render code blocks in the Markdown editor** under **Tools → Options → Code Block Studio** to see the same code cards inside the current CodeMirror 6 Markdown editor. It defaults to off. See the [short guide](docs/MARKDOWN-EDITOR.md) for the controls and what is remembered.
+
+- Code cards retain Copy, Wrap, the existing Format preview and retro display controls.
+- Choose **Edit source**, double-click the code, or move the cursor into a block to edit its original Markdown. Both code-fence marker lines remain visible while editing. Selecting across blocks reveals their source too. **Format** and **View code card** stay in a fixed editor bar while you scroll long source. Choose **View code card** or press **Escape** to return to the card at your reading position, including at the end of a note; clicking away also restores cards. Search and text selection retain their normal Escape behaviour first.
+- The source bar's **Line numbers** checkbox counts code lines from 1 within each complete block, leaving fence markers unnumbered. It shares the saved **Show code line numbers in Markdown source** option under **Settings → Code Block Studio**. It defaults to off, works with ordinary Markdown source too, and is independent of the existing card line-number setting. Wrapped lines retain a single number; no numbers are inserted into your code.
+- Double-clicking a rendered line opens source at that line. **Edit source** returns to the block's last caret and scroll position. Each card also remembers its wrapping choice while the note stays open; this memory resets on changing notes or restarting the editor.
+- When editor cards are enabled, switching between Markdown and Rich Text follows the visible code line in the same unchanged block, including a return without further scrolling. Markdown also restores your card/source choice and source caret. These view details last for the app session; the line-number preference survives restarting Joplin. Changed or different blocks retain Joplin's normal positioning.
+- Use **Format** in the source toolbar, or place the cursor inside a block and choose **Tools → Code Block Studio: Format current code block**. The command also works with cards disabled and can be assigned a shortcut under **Settings → Keyboard Shortcuts**. An explicit supported language and a complete code fence are required. Review the existing comparison before applying; Cancel and both Copy choices leave the note untouched. Applying preserves the nearest source line/column and native Undo.
+- The editor toolbar's file-code button, **Tools → Code Block Studio: Toggle code-block source**, and the command palette switch all blocks between cards and source. Assign a shortcut under **Settings → Keyboard Shortcuts** if wanted; no existing shortcut is taken over.
+- Editor search temporarily reveals all code so matches remain visible. Disabling the preference restores the ordinary source view immediately.
+
+Rendering and the source toggle do not change note text or add Undo steps. Formatting still requires reviewing and applying the existing preview. Diagram fences remain with Joplin or their own plugins. Unclosed fences and blocks above 500,000 characters stay in source form. The legacy Markdown editor retains its existing source view and formatting support.
 
 ## How it works
 
@@ -165,17 +181,17 @@ Open **Tools → Code Block Studio: Open welcome and examples** to create or reo
 
 ## Preferences
 
-Under **Tools → Options → Code Block Studio**, choose line numbers, default wrapping, code font size (10–24px), language detection and inline styling. If an existing view does not immediately refresh, switch to another note and back.
+Under **Tools → Options → Code Block Studio**, choose line numbers, default wrapping, code font size (10–24px), language detection, inline styling and optional Markdown editor cards. Editor card preferences update immediately. If an existing rendered note does not immediately refresh, switch to another note and back.
 
 Code Block Studio is independent of the Joplin theme, so the cards stay dark in a light or dark notebook. The font ships inside the plugin; no font download or system installation is needed. Code and highlighting stay on the device. There are no network requests or analytics in the plugin.
 
 ## Install or remove
 
-Version 1.7.5 is [published on npm](https://www.npmjs.com/package/joplin-plugin-code-block-studio). Joplin catalogue import is pending; the manual installer below is available now.
+Check the [npm package](https://www.npmjs.com/package/joplin-plugin-code-block-studio) for registry availability and [GitHub releases](https://github.com/HumuHumuUK/codeblock-studio/releases) for manual installers. Joplin's catalogue can take time to import a newly published version.
 
 Requires **Joplin Desktop 3.7.22 or later**, matching the version used for Linux development checks. Windows and macOS have not been live-tested. Mobile is not supported. Retro displays are static reproductions; they do not emulate or execute a computer program.
 
-The [1.7.5 release](https://github.com/HumuHumuUK/codeblock-studio/releases/tag/v1.7.5) provides the installer and example note. Search for **Code Block Studio** in Joplin's Plugins settings once the catalogue import has completed, or download the [Joplin installer](https://github.com/HumuHumuUK/codeblock-studio/releases/download/v1.7.5/local.lpowers.code-studio.jpl) and install it manually:
+Search for **Code Block Studio** in Joplin's Plugins settings, or download `local.lpowers.code-studio.jpl` from the desired [release](https://github.com/HumuHumuUK/codeblock-studio/releases) and install it manually. Check the version in Plugins after restarting:
 
 1. Open **Tools → Options → Plugins**.
 2. Choose the gear menu → **Install from file** and select `local.lpowers.code-studio.jpl`.
@@ -183,7 +199,7 @@ The [1.7.5 release](https://github.com/HumuHumuUK/codeblock-studio/releases/tag/
 
 Download the actual `.jpl` installer file, rather than saving a repository's file-view web page. A fresh local build is available under `publish/`.
 
-Download the [77-example Markdown note](https://github.com/HumuHumuUK/codeblock-studio/releases/download/v1.7.5/code-block-studio-examples.md), also supplied by local builds as `publish/code-block-studio-examples.md`. Import it into Joplin as a Markdown file to try all 16 retro screen families, BBC mode presets and examples for every supported formatter language/dialect. The retro displays start enabled; untick them to compare with normal highlighting. No sample code is executed.
+Download the [77-example Markdown note](examples/code-block-studio.md), also supplied with release assets and local builds as `publish/code-block-studio-examples.md`. Import it into Joplin as a Markdown file to try all 16 retro screen families, BBC mode presets and examples for every supported formatter language/dialect. The retro displays start enabled; untick them to compare with normal highlighting. No sample code is executed.
 
 Disable overlapping code-block appearance plugins if they interfere with the cards.
 
@@ -206,6 +222,8 @@ The browser interaction test expects Chromium at `/usr/bin/chromium`; adjust tha
 
 ## Project files
 
+- [Markdown editor guide](docs/MARKDOWN-EDITOR.md) — optional cards, editing, formatting and saved preferences.
+- [1.8.4 release notes](docs/RELEASE-NOTES-1.8.4.md) — changes since 1.7.5 and compatibility.
 - [Development guide](docs/DEVELOPMENT.md) — setup, build, tests and release checks.
 - [Architecture](docs/ARCHITECTURE.md) — rendering, formatting, copying and editor integration.
 - [Plugin listing](docs/PLUGIN-LISTING.md) — reusable catalogue description and screenshot captions.

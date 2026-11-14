@@ -7,6 +7,76 @@ import { chromium } from 'playwright';
 const require = createRequire(import.meta.url);
 const renderer = require('../dist/renderer.js').default;
 
+test('late Rich Text startup records early user scrolling and restores the anchor on refresh', async () => {
+  const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] });
+  try {
+    const page = await browser.newPage({ viewport: { width: 960, height: 720 } });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const md = new MarkdownIt(); renderer({ contentScriptId: 'codeStudioRenderer' }).plugin(md);
+    const source = Array.from({ length: 1000 }, (_, index) => `const line${index} = ${index};\n`).join('');
+    await page.setContent(md.render('```js\n' + source + '```'));
+    await page.addStyleTag({ content: await readFile('dist/code-studio.css', 'utf8') });
+    await page.evaluate(source => {
+      window.savedPosition = null;
+      window.webviewApi = { postMessage: async (_, message) => {
+        if (message.action === 'readReadingPosition') {
+          if (!window.initialised) return new Promise(resolve => window.finishInitialisation = () => {
+            window.initialised = true;
+            resolve({ enabled: true, noteId: 'test-note', position: { fenceIndex: 0, text: source, info: 'js', line: 1, fraction: 0 } });
+          });
+          return { enabled: true, noteId: 'test-note', position: window.savedPosition };
+        }
+        if (message.action === 'saveReadingPosition') window.savedPosition = message.position;
+        return { ok: true };
+      } };
+    }, source);
+    await page.addScriptTag({ path: 'dist/viewer.js' });
+    await page.evaluate(() => {
+      window.tinymce = { activeEditor: { getDoc: () => document, on() {} } };
+      document.body.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    });
+    await page.waitForFunction(() => !!window.finishInitialisation);
+    await page.mouse.move(400, 300);
+    await page.mouse.wheel(0, 4000);
+    await page.waitForTimeout(150);
+    await page.evaluate(() => window.finishInitialisation());
+    await page.waitForFunction(() => window.savedPosition?.line > 100);
+    const top = await page.evaluate(() => scrollY);
+    await page.evaluate(() => { scrollTo(0, 0); document.dispatchEvent(new Event('joplin-noteDidUpdate')); });
+    await page.waitForFunction(top => Math.abs(scrollY - top) < 2, top);
+    assert.equal(await page.locator('.joplin-source').textContent(), source);
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); }
+});
+
+test('Rich Text retries an early unavailable note on the first reading gesture', async () => {
+  const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] });
+  try {
+    const page = await browser.newPage({ viewport: { width: 960, height: 720 } });
+    const md = new MarkdownIt(); renderer({ contentScriptId: 'codeStudioRenderer' }).plugin(md);
+    const source = Array.from({ length: 500 }, (_, index) => `const line${index} = ${index};\n`).join('');
+    await page.setContent(md.render('```js\n' + source + '```'));
+    await page.addStyleTag({ content: await readFile('dist/code-studio.css', 'utf8') });
+    await page.evaluate(() => {
+      window.reads = 0;
+      window.webviewApi = { postMessage: async (_, message) => {
+        if (message.action === 'readReadingPosition') return ++window.reads === 1 ? { enabled: false } : { enabled: true, noteId: 'test-note' };
+        window.savedPosition = message.position;
+        return { ok: true };
+      } };
+    });
+    await page.addScriptTag({ path: 'dist/viewer.js' });
+    // The editor appears after script load without a ready/focus event.
+    await page.evaluate(() => window.tinymce = { activeEditor: { getDoc: () => document, on() {} } });
+    await page.mouse.move(400, 300);
+    await page.mouse.wheel(0, 4000);
+    await page.waitForFunction(() => window.savedPosition?.line > 100);
+    assert.ok(await page.evaluate(() => window.reads >= 2));
+    assert.equal(await page.locator('.joplin-source').textContent(), source);
+  } finally { await browser.close(); }
+});
+
 test('format feedback stays in the sticky toolbar on long blocks in both editor views', async () => {
   const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] });
   try {
@@ -81,7 +151,8 @@ test('the first toolbar click survives editor selection handlers and never opens
       window.previews = 0;
       window.sourceEdits = 0;
       window.editorGestures = [];
-      window.webviewApi = { postMessage: async () => {
+      window.webviewApi = { postMessage: async (_, message) => {
+        if (message.action === 'readReadingPosition') return { enabled: false };
         window.previews++;
         return new Promise(resolve => window.cancelPreview = () => resolve({ ok: true, action: 'cancelled' }));
       } };
@@ -342,7 +413,7 @@ test('Rich Text uses current source settings after native code edits and repeate
       }, md.render('```bbc-basic title="listing.bas" retro-mode=6-red\n' + source + '```'));
       const checkbox = page.getByRole('checkbox', { name: 'Retro display' });
       await page.getByRole('button', { name: 'Format code' }).click();
-      assert.deepEqual(await page.evaluate(() => window.messages.map(({ language, info }) => ({ language, info }))), [
+      assert.deepEqual(await page.evaluate(() => window.messages.filter(message => message.action === 'format').map(({ language, info }) => ({ language, info }))), [
         { language: 'bbc-basic', info: 'bbc-basic title="listing.bas" retro-mode=6-red' },
       ]);
       // A stale tick state alone must also recover, without a preceding Format or refresh event.
@@ -357,7 +428,7 @@ test('Rich Text uses current source settings after native code edits and repeate
         assert.equal(await page.locator('.joplin-source').textContent(), source);
       }
       await page.getByRole('button', { name: 'Format code' }).click();
-      assert.deepEqual(await page.evaluate(() => window.messages.map(({ language, info }) => ({ language, info }))), [
+      assert.deepEqual(await page.evaluate(() => window.messages.filter(message => message.action === 'format').map(({ language, info }) => ({ language, info }))), [
         { language: 'bbc-basic', info: 'bbc-basic title="listing.bas" retro-mode=6-red' },
         { language: 'bbc-basic', info: 'bbc-basic title="listing.bas" retro-mode=6-red retro' },
       ]);

@@ -147,7 +147,7 @@ test('both Markdown editor versions save fence settings through their normal edi
   const target = { text: source, language: 'c64', info: 'c64', fenceIndex: 0 };
   const body = '```c64\n' + source + '```\n';
   let command, dispatched, legacyChange;
-  const view = { state: { doc: { toString: () => body } }, dispatch: change => dispatched = change };
+  const view = { state: { doc: { toString: () => body }, selection: { main: { empty: true, head: 0 }, ranges: [] } }, dispatch: change => dispatched = change };
   editorPlugin().plugin({ cm6: true, editor: view, registerCommand: (_, handler) => command = handler });
   assert.equal(command(target, source, 'c64 retro').ok, true);
   assert.deepEqual(dispatched.changes, { from: 0, to: 6, insert: '```c64 retro' });

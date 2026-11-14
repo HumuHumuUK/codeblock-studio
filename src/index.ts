@@ -1,11 +1,14 @@
 import joplin from 'api';
-import { ContentScriptType, MenuItemLocation, SettingItemType } from 'api/types';
+import { ContentScriptType, MenuItemLocation, SettingItemType, ToastType, ToolbarButtonLocation } from 'api/types';
 import { demoBody } from './demo';
 import { formatCode, setFormatterAssetLoader } from './formatCode';
 import { formatParser, FormatTarget } from './formatLanguages';
 import { highlightCode, splitHighlightedLines } from './renderer';
 import { formatPreview } from './formatPreview';
 import { bbcMode, hasRetro, isBbcMode, retroMachine, setBbcMode, setRetroInfo } from './retro';
+import { MarkdownViewState, ReadingPosition, validMarkdownViewState, validReadingPosition } from './readingPosition';
+
+const editorSettingKeys = ['renderInEditor', 'sourceLineNumbers', 'lineNumbers', 'wrapLines', 'fontSize', 'autoDetect'];
 
 joplin.plugins.register({
   onStart: async () => {
@@ -22,13 +25,21 @@ joplin.plugins.register({
       { id: 'copyOriginal', title: 'Copy original' }, { id: 'cancel', title: 'Cancel' },
     ]);
     let formatInProgress = false;
+    let reading: { noteId: string; position: ReadingPosition | null } | undefined;
+    let markdownView: { noteId: string; state: MarkdownViewState } | undefined;
     await joplin.settings.registerSection('codeStudio', {
       label: 'Code Block Studio', iconName: 'fas fa-code',
-      description: 'Readable code cards in the rendered note. Copy always preserves the original code.',
+      description: 'Readable code cards in the rendered note and optionally the Markdown editor. Copy always preserves the original code.',
     });
     await joplin.settings.registerSettings({
+      renderInEditor: { value: false, type: SettingItemType.Bool, section: 'codeStudio', public: true,
+        label: 'Render code blocks in the Markdown editor',
+        description: 'Show code cards when reading. Editing or selecting a block reveals its source. Use Toggle code-block source to temporarily show all source.' },
       lineNumbers: { value: true, type: SettingItemType.Bool, section: 'codeStudio', public: true,
         label: 'Show line numbers' },
+      sourceLineNumbers: { value: false, type: SettingItemType.Bool, section: 'codeStudio', public: true,
+        label: 'Show code line numbers in Markdown source',
+        description: 'Number code lines from 1 within each block while editing Markdown. The source toolbar checkbox saves this same preference.' },
       wrapLines: { value: false, type: SettingItemType.Bool, section: 'codeStudio', public: true,
         label: 'Wrap long lines by default', description: 'You can also toggle wrapping separately on each code card.' },
       fontSize: { value: 14, type: SettingItemType.Int, section: 'codeStudio', public: true,
@@ -40,11 +51,31 @@ joplin.plugins.register({
         label: 'Style short inline code snippets' },
       demoNoteId: { value: '', type: SettingItemType.String, public: false, label: 'Welcome note ID' },
     });
-    await joplin.contentScripts.register(ContentScriptType.MarkdownItPlugin, 'codeStudioRenderer', './renderer.js');
-    await joplin.contentScripts.register(ContentScriptType.CodeMirrorPlugin, 'codeStudioEditor', './editor.js');
-    await joplin.contentScripts.onMessage('codeStudioRenderer', async (message: unknown) => {
+    const handleMessage = async (message: unknown) => {
       if (!message || typeof message !== 'object') throw new Error('Invalid Code Block Studio message');
+      const positionMessage = message as { action?: string; editor?: string; noteId?: string; position?: ReadingPosition | null; viewState?: MarkdownViewState; enabled?: boolean };
+      if (positionMessage.action === 'sourceLineNumbers') {
+        if (typeof positionMessage.enabled !== 'boolean') return { ok: false };
+        await joplin.settings.setValue('sourceLineNumbers', positionMessage.enabled);
+        return { ok: true };
+      }
+      if (['readReadingPosition', 'saveReadingPosition'].includes(positionMessage.action || '')) {
+        if (!['markdown', 'rich'].includes(positionMessage.editor || '') || !await joplin.settings.value('renderInEditor')) return { enabled: false };
+        const noteId = (await joplin.workspace.selectedNote())?.id;
+        if (!noteId || positionMessage.noteId && positionMessage.noteId !== noteId) return { enabled: false };
+        if (positionMessage.action === 'readReadingPosition') return { enabled: true, noteId,
+          position: reading?.noteId === noteId ? reading?.position : null,
+          viewState: markdownView?.noteId === noteId ? markdownView?.state : undefined };
+        const p = positionMessage.position;
+        if (positionMessage.noteId !== noteId) return { ok: false };
+        if (p !== null && !validReadingPosition(p)) return { ok: false };
+        if (positionMessage.viewState !== undefined && (positionMessage.editor !== 'markdown' || !validMarkdownViewState(positionMessage.viewState))) return { ok: false };
+        reading = { noteId, position: p };
+        if (positionMessage.viewState) markdownView = { noteId, state: positionMessage.viewState };
+        return { ok: true };
+      }
       const m = message as Partial<FormatTarget> & { action?: string; editor?: string; enabled?: boolean; mode?: string };
+      if (m.action === 'editorSettings') return joplin.settings.values(editorSettingKeys);
       if (typeof m.text !== 'string') return { ok: false, error: 'The code could not be read.' };
       if (m.action === 'copy') {
         await joplin.clipboard.writeText(m.text);
@@ -95,7 +126,47 @@ joplin.plugins.register({
       } catch (error) {
         return { ok: false, error: error instanceof Error ? error.message : 'The code could not be formatted.' };
       } finally { formatInProgress = false; }
+    };
+    await joplin.contentScripts.register(ContentScriptType.MarkdownItPlugin, 'codeStudioRenderer', './renderer.js');
+    await joplin.contentScripts.onMessage('codeStudioRenderer', handleMessage);
+    await joplin.contentScripts.register(ContentScriptType.CodeMirrorPlugin, 'codeStudioEditor', './editor.js');
+    await joplin.contentScripts.onMessage('codeStudioEditor', handleMessage);
+    await joplin.settings.onChange(async event => {
+      if (!event.keys.some(key => editorSettingKeys.includes(key))) return;
+      try {
+        await joplin.commands.execute('editor.execCommand', {
+          name: 'codeStudioEditorSettings', args: [await joplin.settings.values(editorSettingKeys)],
+        });
+      } catch { /* The Markdown editor extension is absent while Rich Text is active. */ }
     });
+    await joplin.commands.register({
+      name: 'codeStudioToggleSource', label: 'Code Block Studio: Toggle code-block source', iconName: 'fas fa-file-code',
+      enabledCondition: 'markdownEditorPaneVisible',
+      execute: async () => {
+        if (!await joplin.settings.value('renderInEditor')) {
+          await joplin.views.dialogs.showToast({ message: 'Enable “Render code blocks in the Markdown editor” in Code Block Studio settings first.', type: ToastType.Info });
+          return;
+        }
+        await joplin.commands.execute('editor.execCommand', { name: 'codeStudioToggleSource' });
+      },
+    });
+    await joplin.views.toolbarButtons.create('codeStudioSourceButton', 'codeStudioToggleSource', ToolbarButtonLocation.EditorToolbar);
+    await joplin.views.menuItems.create('codeStudioSourceMenu', 'codeStudioToggleSource', MenuItemLocation.Tools);
+    await joplin.commands.register({
+      name: 'codeStudioFormatCurrent', label: 'Code Block Studio: Format current code block', iconName: 'fas fa-code',
+      enabledCondition: 'markdownEditorPaneVisible',
+      execute: async () => {
+        try {
+          const reply = await joplin.commands.execute('editor.execCommand', { name: 'codeStudioFormatCurrent' });
+          if (!reply?.ok || reply.action === 'unchanged') await joplin.views.dialogs.showToast({
+            message: reply?.error || (reply?.ok ? 'Already formatted.' : 'Open the current Markdown editor to format a code block.'), type: ToastType.Info,
+          });
+        } catch (error) {
+          await joplin.views.dialogs.showToast({ message: error instanceof Error ? error.message : 'The code could not be formatted.', type: ToastType.Info });
+        }
+      },
+    });
+    await joplin.views.menuItems.create('codeStudioFormatCurrentMenu', 'codeStudioFormatCurrent', MenuItemLocation.Tools);
     await joplin.commands.register({
       name: 'codeStudioDemo', label: 'Code Block Studio: Open welcome and examples', iconName: 'fas fa-code',
       execute: async () => {
